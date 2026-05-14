@@ -1,0 +1,7 @@
+/* 
+ * Project : viewvhpic — Lightweight .vhpic Image Viewer
+ * Author  : Viktor Glebov / V01G04A81
+ * Source  : https://github.com/vigatron/viewvhpic
+ * License : MIT
+ * Date    : Sep 2025 - May 2026
+ */

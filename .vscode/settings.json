@@ -1,0 +1,19 @@
+{
+    "files.associations": {
+        "qpixmap": "cpp",
+        "string": "cpp",
+        "qmouseevent": "cpp",
+        "new": "cpp",
+        "qmessagebox": "cpp",
+        "charconv": "cpp"
+    },
+
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json",
+
+    "cmake.debugConfig": {
+        "args": [ "../tmp/djvi_070503_004.JPG.vhpic" ]
+    },
+
+    "cmake.buildBeforeRun": true
+
+}
