@@ -43,38 +43,55 @@ bool WidgetPic256::checkhdr()
 bool WidgetPic256::loadImage(const char * fname)
 {
     printf("Reading vhpx from %s\n", fname);
-    FILE *ptr = fopen(fname, "rb");
-    if( ptr == NULL) {
-        return false; }
 
-    int result1 = fread(& hdr, sizeof(WidgetPic256::sthdr), 1, ptr);        // Read Header
+    FILE * pfile = fopen(fname, "rb");
+    if( pfile == NULL) { return false; }
 
-    // Check header
-    if(!checkhdr()) {
-        return false; }
+    bool loadflag = loadarray(pfile);
 
-    // Prepare memory buffer
-    const int BUFFER_SZ = hdr.wdth * hdr.hght;
-    frameBuffer = new unsigned char[BUFFER_SZ];
+    fclose(pfile);
 
-    // Read content
-    int result2 = fread( getFrameBuffer(), hdr.wdth * hdr.hght, 1, ptr);    // Read Pix Data
-    fclose(ptr);
+    if(!loadflag) return false;
 
     // Convert picture to QImage
     setBaseSize(hdr.wdth * scale, hdr.hght * scale);
-    _image = new QImage(frameBuffer, hdr.wdth, hdr.hght, QImage::Format_Indexed8 );
+    _image = new QImage(bindata.data(), hdr.wdth, hdr.hght, QImage::Format_Indexed8 );
     setPalette8bvh(_image);
 
     // Update Widget Title
     originalName = QString(fname);
     QFileInfo info(originalName);
-    setWindowTitle( info.baseName() + ".bmp" );
+    setWindowTitle(info.fileName());
 
     // Cached image
     convImage = _image->convertToFormat ( QImage::Format_RGB32, Qt::ThresholdDither|Qt::AutoColor);
 
+    resize( hdr.wdth * 1, hdr.hght * 1);
     update();
+    return true;
+}
+
+bool WidgetPic256::loadarray(FILE *pfile) {
+
+    // Read Header
+    int result1 = fread(& hdr, sizeof(WidgetPic256::sthdr), 1, pfile);
+    if(!result1) { return false; }
+
+    // Check header
+    if(!checkhdr()) { return false; }
+
+    // Prepare memory buffer
+    const int ALIGNED_W =  (hdr.wdth % 4) ? ((hdr.wdth & ~3) + 4) : hdr.wdth;
+    const int BUFFER_SZ = ALIGNED_W * hdr.hght;
+    bindata.assign(BUFFER_SZ, 0);
+
+    // Read content lina by line
+    for( int line = 0 ; line < hdr.hght; line++) {
+        int offset = line * ALIGNED_W;
+        int result2 = fread( getFrameBuffer() + offset, hdr.wdth, 1, pfile);
+        if(!result2) return false;
+    }
+
     return true;
 }
 
@@ -93,4 +110,12 @@ void WidgetPic256::keyPressEvent(QKeyEvent *event)
         // стандартная обработка
         QWidget::keyPressEvent(event);
     }
+}
+
+// Generate 8-bit palette        
+void WidgetPic256::setPalette8bvh(QImage * _image) {
+    QVector<QRgb> colors;
+    for(int i=0;i<256;i++) { colors.push_back(CLR32(i)); }
+    _image->setColorCount(256);
+    _image->setColorTable(colors);
 }

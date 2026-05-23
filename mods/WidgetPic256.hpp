@@ -25,43 +25,37 @@ class WidgetPic256 : public QWidget
             uint16_t    wdth;
             uint16_t    hght; } __attribute__((packed));
 
-        explicit WidgetPic256(QWidget * parent = nullptr); 
+        explicit            WidgetPic256(QWidget * parent = nullptr); 
 
-        void        setPixel(int x, int y, uint8_t c)   { int offs = y*hdr.wdth + x; frameBuffer[offs] = c; }
-        uint8_t     getPixel(int x, int y)              { int offs = y*hdr.wdth + x; return frameBuffer[offs]; }
+        void                setPixel(int x, int y, uint8_t c)   { int offs = y*hdr.wdth + x; bindata[offs] = c; }
+        uint8_t             getPixel(int x, int y)              { int offs = y*hdr.wdth + x; return bindata[offs]; }
 
-        unsigned char   *   getFrameBuffer()        { return frameBuffer; }
+        uint8_t         *   getFrameBuffer()        { return bindata.data(); }
         QImage          *   getImage()              { return _image; }
         int                 getw()                  { return hdr.wdth; }
         int                 geth()                  { return hdr.hght; }
-        void                fill( uint8_t color)    { memset(frameBuffer, color, hdr.wdth * hdr.hght); }
 
-        bool loadImage(const char * fname);
+        bool                loadImage(const char * fname);
 
     protected:
 
-        void paintEvent(QPaintEvent *e) override;
-        void keyPressEvent(QKeyEvent *event) override;
+        void                paintEvent(QPaintEvent *e) override;
+        void                keyPressEvent(QKeyEvent *event) override;
 
     private:
 
-        bool checkhdr();
+        std::vector<uint8_t> bindata;
 
-        void setPalette8bvh(QImage * _image) {
-            // Generate 8-bit palette
-            QVector<QRgb> colors;
-            for(int i=0;i<256;i++) { colors.push_back(CLR32(i)); }
-            _image->setColorCount(256);
-            _image->setColorTable(colors);
-        }
+        QImage *    _image;
+        QImage      convImage;
+        int         scale=1;
 
-        unsigned char *frameBuffer;
-        QImage *_image;
-        QImage convImage;
-        int scale=1;
+        QString     originalName;
+        sthdr       hdr;
 
-        QString originalName;
-        sthdr hdr;
+        bool                checkhdr();
+        bool                loadarray(FILE *pfile);
+        void                setPalette8bvh(QImage * _image);
 };
 
 
